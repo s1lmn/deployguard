@@ -16,7 +16,20 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from . import db
 from .app import order
-from .core import BACKUPS, FILES, PRIVATE, GuardError, age, journal, now, save, setting, sha, write
+from .core import (
+    BACKUPS,
+    FILES,
+    PRIVATE,
+    GuardError,
+    age,
+    epoch,
+    journal,
+    now,
+    save,
+    setting,
+    sha,
+    write,
+)
 from .schema import Backup, Drill, Report
 
 ASSETS = ("catalog.json", "receipt.txt")
@@ -146,10 +159,54 @@ def retain(r: Report, keep=None):
     return max(0, len(recent) - count)
 
 
-def drill(r: Report):
-    selected = next((b for b in reversed(r.backups) if b.verify == "ok"), None)
-    if not selected:
-        raise GuardError("No verified backup")
+def available(r: Report) -> list[Backup]:
+    current = [b for b in r.backups if b.verify != "expired"]
+    if len({b.id for b in current}) != len(current):
+        raise GuardError("Ambiguous backup id; inspect the catalog")
+    return sorted(current, key=lambda b: b.id, reverse=True)
+
+
+def check_window(meta: Backup, max_age: int | None):
+    """Clock skew must not turn a future snapshot into a zero-second RPO."""
+    delta = time.time() - epoch(meta.at)
+    if delta < 0:
+        return "future"
+    if max_age is not None and delta > max_age:
+        return "too_old"
+    return "eligible"
+
+
+def recovery_plan(r: Report, max_age: int):
+    """Inspect local envelopes, never restore, prune, or write a database."""
+    if max_age < 1:
+        raise GuardError("Specify a positive --max-age in seconds")
+    snapshots = available(r)
+    checked = [(b, verify(b)) for b in snapshots]
+    candidates = []
+    proposed = None
+    for b, valid in checked:
+        state = check_window(b, max_age) if valid else "invalid"
+        if proposed is None and state == "eligible":
+            proposed = b.id
+        candidates.append({"id": b.id, "at": b.at, "state": state})
+    return {
+        "max_age_s": max_age,
+        "proposed": proposed,
+        "fallback": bool(proposed and proposed != snapshots[0].id),
+        "candidates": candidates,
+    }
+
+
+def drill(r: Report, *, backup_id: str | None = None, max_age: int | None = None):
+    # No silent fallback when a newer copy fails: an older one may lose orders.
+    if (backup_id and max_age is None) or (max_age is not None and max_age < 1):
+        raise GuardError("Explicit restore requires positive --max-age in seconds")
+    choices = available(r)
+    if backup_id is not None:
+        choices = [b for b in choices if b.id == backup_id]
+    if not choices:
+        raise GuardError("No matching non-expired backup")
+    selected = choices[0]
     start = time.monotonic()
     result = Drill(
         at=now(),
@@ -167,6 +224,8 @@ def drill(r: Report):
         if not verify(selected):
             raise GuardError("Drill stopped: backup failed verification")
         archive, files = unseal(selected)
+        if check_window(selected, max_age) != "eligible":
+            raise GuardError("Snapshot date outside recovery window; inspect drill --plan")
         with (
             tempfile.TemporaryDirectory(dir=PRIVATE) as tmp,
             db.restore_database(selected.id, archive) as name,

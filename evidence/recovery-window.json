@@ -1,0 +1,57 @@
+{
+  "engine": "native",
+  "fixture": "tests/live.py · truncated newest archive in isolated lab; bytes repaired in finally",
+  "window_seconds_for_explicit_restore": 600,
+  "drills": [
+    {
+      "at": "2026-12-14T21:19:28.094Z",
+      "backup": "b1797283168089283910",
+      "rows": 10000,
+      "files": 2,
+      "checksums": true,
+      "read_test": true,
+      "isolated": true,
+      "rpo_s": 0.083,
+      "rto_s": 0.159,
+      "success": true
+    },
+    {
+      "at": "2026-12-14T21:19:31.860Z",
+      "backup": "b1797283168089283910",
+      "rows": 0,
+      "files": 0,
+      "checksums": false,
+      "read_test": false,
+      "isolated": false,
+      "rpo_s": 3.848,
+      "rto_s": 0.0,
+      "success": false
+    },
+    {
+      "at": "2026-12-14T21:19:31.862Z",
+      "backup": "b1797283167928806101",
+      "rows": 10000,
+      "files": 2,
+      "checksums": true,
+      "read_test": true,
+      "isolated": true,
+      "rpo_s": 4.007,
+      "rto_s": 0.093,
+      "success": true
+    }
+  ],
+  "post_repair": [
+    {
+      "id": "b1797283167928806101",
+      "verified": "ok",
+      "rows": 10000,
+      "files": 2
+    },
+    {
+      "id": "b1797283168089283910",
+      "verified": "ok",
+      "rows": 10000,
+      "files": 2
+    }
+  ]
+}

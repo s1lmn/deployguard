@@ -49,6 +49,25 @@ def run():
             else:
                 raise AssertionError("Retention should refuse unverified archives")
             assert backup.location(old).exists() and backup.verify(old)
+            # A corrupt newest file may hide a good, but older, recovery point.
+            plan = backup.recovery_plan(r, max_age=600)
+            assert plan["fallback"] and plan["proposed"] == old.id
+            try:
+                backup.drill(r)
+            except core.GuardError:
+                assert r.drills[-1].backup == new.id and not r.drills[-1].success
+            else:
+                raise AssertionError("Never silently fall back to a different snapshot")
+            prior = backup.drill(r, backup_id=old.id, max_age=600)
+            assert prior.success and prior.checksums and prior.isolated and prior.read_test
+            assert prior.rows == 10_000 and prior.files == 2 and prior.backup == old.id
+            with db.owner() as conn:
+                assert db.content(conn) == original
+                assert not conn.execute(
+                    "SELECT datname FROM pg_database WHERE datname LIKE 'dg_drill_%'"
+                ).fetchall()
+            assert backup.location(new).read_bytes() == data[:-1]
+            print("Recovery: no silent fallback, explicit older copy restored; source and files intact")
         finally:
             core.write(backup.location(new), data)
             assert backup.verify(new)

@@ -1,14 +1,24 @@
-# DeployGuard
+# DeployGuard · выпуск версий и восстановление заказов
 
-**Стенд релизов и восстановления на одном Linux-хосте.** Через Nginx идут запросы к Orders API. Кандидат должен ответить на health check, вернуть известный заказ и открыть HTML-страницу. Если хотя бы одна проверка не проходит, маршрутизация не меняется. Учебный магазин и все данные синтетические.
+**Как обновить магазин, не направив покупателей на сломанную версию? А если последняя копия заказов повреждена?** В этом учебном магазине Nginx оставляет рабочую версию на линии. Для восстановления оператор видит, какая копия ещё годится и сколько изменений он рискует потерять.
 
-[Видео · 69 с](evidence/demo.mp4) · [Реальный лог](evidence/pipeline.jsonl) · [Замеры](TEST_REPORT.md) · [Как повторить](RUNBOOK.md) · [English](#english)
+[Видео · 69 с](https://raw.githubusercontent.com/s1lmn/deployguard/main/evidence/demo.mp4) · [Релизы на экране](evidence/screenshots/02-releases.png) · [Отказ и восстановление в JSON](evidence/recovery-window.json) · [Тесты в GitHub Actions](https://github.com/s1lmn/deployguard/actions/workflows/ci.yml) · [English](#english)
 
-![Снимок стенда DeployGuard](evidence/screenshots/01-overview.png)
+| Ситуация | Что произошло на стенде | Где проверить |
+|---|---|---|
+| Кандидат не отвечает | На него не направили трафик. Ручной откат совместимой версии сохранил заказы. | [Лог переключения](evidence/pipeline.jsonl) |
+| Новая копия повреждена | Обычная попытка остановилась. После явного выбора более ранней копии восстановлены 10 000 заказов и два файла. | [Три попытки](evidence/recovery-window.json) · [Код проверки](tests/live.py) |
+| Резерв слишком старый | План не предлагает такой файл, даже если его контрольная сумма верна. | [Тест границы возраста](tests/test_recovery.py) |
 
-## Посмотреть за одну команду
+Стенд работает на одном хосте с синтетическими данными. Для своего сервиса сначала определите критичный запрос, допустимый возраст данных и критерий безопасного отката. Результат проверки на маленьком наборе не обещает таких же сроков на рабочей базе.
+
+![Панель с результатом завершённого прогона](evidence/screenshots/01-overview.png)
+
+## Посмотреть запись прогона
 
 ```sh
+git clone https://github.com/s1lmn/deployguard.git
+cd deployguard
 docker compose up --build
 ```
 
@@ -43,6 +53,10 @@ python3 -m venv .venv
 
 Доля успешных проб включает запланированный отказ и не равна производственному uptime. PostgreSQL, Nginx, Prometheus и Grafana проверены как локальные процессы. В [GitHub Actions](https://github.com/s1lmn/deployguard/actions/runs/49384368274) прошли нативный и контейнерный E2E, а также сборка и Trivy для четырёх образов проекта. Развёртывание по SSH и применение firewall не проводились. [Все ограничения](LIMITATIONS.md).
 
+### Если последняя копия повреждена
+
+После создания двух копий на своём стенде запустите `./dg drill --plan --max-age 900`. Эта команда проверит файлы без восстановления БД. Лимит 900 секунд приведён для примера. Предыдущая копия **не выбирается автоматически**: оператор должен подтвердить её ID и допустимый возраст. [Инструкция и коды возврата](RUNBOOK.md#recovery).
+
 ### Из чего состоит проект
 
 - [Архитектура и ADR](ARCHITECTURE.md) · [Матрица требований](REQUIREMENTS.md) · [План](PLAN.md)
@@ -50,6 +64,10 @@ python3 -m venv .venv
 - [Сценарий показа](DEMO.md) · [API панели](evidence/openapi.json) · [API заказов](evidence/orders-openapi.json)
 - [Релизы](evidence/screenshots/02-releases.png) · [Восстановление](evidence/screenshots/03-recovery.png) · [375 px](evidence/screenshots/04-mobile.png) · [Grafana](evidence/screenshots/05-grafana.png)
 
+У репозитория нет общей открытой лицензии. Условия использования кода согласуются отдельно; [лицензии компонентов](DEPENDENCIES.md) относятся к их авторам.
+
 ## English
 
 DeployGuard is a single-host, synthetic deployment and disaster-recovery lab. Run `docker compose up --build` and open http://127.0.0.1:17420, then select **EN**. This starts only a read-only viewer with captured evidence. No credentials or cloud services are required. The separate [native exercise](RUNBOOK.md#native) stages two releases behind Nginx, rejects an unhealthy build, tests a compatible rollback and verifies an encrypted PostgreSQL restore in a disposable database. The checked-in measurements are observations, not an SLA. GitHub Actions verified the Compose lab and strict scans for all four project images. Privileged host provisioning and remote dispatch still require an isolated host validation.
+
+If the newest snapshot fails, the drill stops. The [recovery plan](RUNBOOK.md#recovery) checks eligible snapshots against an explicit age limit. An earlier snapshot needs a deliberate choice. [See the failed and recovered attempts](evidence/recovery-window.json).

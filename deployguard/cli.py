@@ -154,7 +154,17 @@ def perform(r, args):
     elif action == "retention":
         emit("retention", expired=backup.retain(r))
     elif action == "drill":
-        emit("restore", entry=backup.drill(r).model_dump())
+        if args.plan:
+            if args.max_age is None or args.backup_id is not None:
+                raise GuardError("Use drill --plan --max-age SECONDS without --backup-id")
+            decision = backup.recovery_plan(r, args.max_age)
+            emit("recovery-plan", **decision)
+            journal("recovery-plan", decision)
+            if decision["proposed"] is None:
+                return 2
+        else:
+            drill = backup.drill(r, backup_id=args.backup_id, max_age=args.max_age)
+            emit("restore", entry=drill.model_dump())
     elif action == "audit":
         monitor.probe(r)
         for b in r.backups:
@@ -243,12 +253,15 @@ def parser():
         "rollback",
         "backup",
         "verify",
-        "drill",
         "retention",
         "audit",
         "start-app",
     ):
         sub.add_parser(command)
+    recovery = sub.add_parser("drill")
+    recovery.add_argument("--plan", action="store_true", help="Inspect backup options; no restore")
+    recovery.add_argument("--max-age", type=int, help="Permitted snapshot age in seconds")
+    recovery.add_argument("--backup-id", help="Explicit snapshot ID from the local catalog")
     sub.add_parser("deploy").add_argument("version", choices=VERSIONS)
     for action in ("stop-app", "exercise", "reset-demo"):
         sub.add_parser(action).add_argument(

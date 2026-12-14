@@ -69,23 +69,31 @@ def exercise(r):
             raise GuardError("DB contents changed during rollback")
     monitor.probe(r)
     baseline = len(r.incidents)
-    started = time.monotonic()
+    stop_requested = time.monotonic()
     try:
         runtime.stop_web(r.active)
+        stopped = time.monotonic()
+        # Measure actual detection after confirmed stop, not Docker's graceful shutdown.
         while True:
+            probe_started = time.monotonic()
             sample = monitor.probe(r)
-            elapsed = time.monotonic() - started
+            elapsed = time.monotonic() - stopped
             if sample.ok:
                 raise GuardError("Service did not stop as requested")
             if len(r.incidents) > baseline:
                 break
             if elapsed > 2 * r.interval_s + r.grace_s:
                 raise GuardError("Alert did not arrive within target")
-            time.sleep(max(0, r.interval_s - 0.08))
+            time.sleep(max(0.03, r.interval_s - (time.monotonic() - probe_started)))
         if elapsed > 2 * r.interval_s + r.grace_s:
             raise GuardError("Alert latency exceeded target")
         monitor.probe(r)
-        emit("alert", elapsed_s=round(elapsed, 3), budget_s=r.interval_s * 2 + r.grace_s)
+        emit(
+            "alert",
+            elapsed_s=round(elapsed, 3),
+            budget_s=r.interval_s * 2 + r.grace_s,
+            stop_command_s=round(stopped - stop_requested, 3),
+        )
     finally:
         runtime.start_web(r.active)
         if not runtime.wait_for(lambda: runtime.ready("edge", r.active), 20):

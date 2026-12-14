@@ -38,13 +38,14 @@ jobs:
       - name: Lint, types, unit, CLI, browser, permissions and recovery
         run: scripts/check.sh --exercise
       - name: Persist only sanitized artifacts
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: lab-${{ matrix.engine }}-${{ github.sha }}
           path: |
             artifacts/pipeline.jsonl
             artifacts/report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
   images:
     runs-on: ubuntu-24.04

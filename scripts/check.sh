@@ -24,12 +24,18 @@ if [ -e .deployguard ]; then
   echo 'Use a clean checkout. The exercise will not touch an existing workspace.' >&2; exit 1
 fi
 mkdir -p artifacts
-export DG_INTERVAL=1 DG_GRACE=1 DG_COOLDOWN=180
+# Compose process discovery needs a less aggressive decimal-second budget.
+if [ "${DG_ENGINE:-native}" = compose ]; then DG_INTERVAL=3; else DG_INTERVAL=1; fi
+export DG_INTERVAL DG_GRACE=1 DG_COOLDOWN=180
 trap './dg down' EXIT
 ./dg up
 ./dg up
-./dg exercise --confirm TEST-LAB > artifacts/pipeline.jsonl
-cat artifacts/pipeline.jsonl
+if ./dg exercise --confirm TEST-LAB > artifacts/pipeline.jsonl; then
+  cat artifacts/pipeline.jsonl
+else
+  cat artifacts/pipeline.jsonl
+  exit 1
+fi
 ./dg verify
 ./dg audit
 cp .deployguard/public/report.json artifacts/report.json

@@ -1,0 +1,8 @@
+-r requirements.in
+ansible-core==2.21.7
+mypy==2.4.1
+ruff==0.17.7
+playwright==1.62.0
+httpx==0.28.1
+PyYAML==6.0.4
+types-pyyaml==6.0.12.20261206

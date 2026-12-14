@@ -1,0 +1,11 @@
+**
+!deployguard/
+!deployguard/__init__.py
+!deployguard/app.py
+!deployguard/dashboard.py
+!deployguard/schema.py
+!deployguard/ui/
+!deployguard/ui/**
+!evidence/
+!evidence/report.json
+!requirements*.txt

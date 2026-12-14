@@ -71,8 +71,7 @@ function chart(samples){
  const dots=samples.map((s,i)=>`<circle class="${s.ok?"point":"point fail"}" cx="${x(i)}" cy="${y(i)}" r="${s.ok?3.3:4.5}"><title>${exact(s.at)} · ${ms(s.latency_ms)} · ${s.ok?"OK":t("Сбой","Failed")}</title></circle>`).join("");
  const failed=samples.map((s,i)=>s.ok?"":`<line class="failure" x1="${x(i)}" x2="${x(i)}" y1="18" y2="144"/>`).join("");
  return `<div class="chart"><svg viewBox="0 0 610 156" role="img" aria-label="${t("Задержка по порядку замеров, в миллисекундах","Latency by observation, milliseconds")}">
-  <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7460fc" stop-opacity=".23"/><stop offset="100%" stop-color="#7460fc" stop-opacity=".01"/></linearGradient></defs>
-  ${grid}${failed}<polygon points="${x(0)},144 ${line} ${x(values.length-1)},144" fill="url(#area)"/><polyline points="${line}" class="line"/>${dots}
+  ${grid}${failed}<polygon points="${x(0)},144 ${line} ${x(values.length-1)},144" class="area"/><polyline points="${line}" class="line"/>${dots}
   </svg>
   <div class="axis"><span>${exact(samples[0].at)}</span><span>${t("Замеры по порядку","Sample order")} · UTC</span><span>${exact(last(samples).at)}</span></div>
   <div class="uptime" aria-label="${t("Результаты проверок","Probe results")}">${samples.map(s=>`<i class="${s.ok?"":"miss"}" title="${exact(s.at)} · ${s.ok?"OK":t("Отказ","Error")}"></i>`).join("")}</div>
@@ -192,7 +191,7 @@ function display(){
   <div class="bottom"><span>${icon("lock",15)}${t("Только чтение","Read only")}</span><small>DeployGuard · v1.0</small></div>
  </aside>
  <main id="main" tabindex="-1">
-  <header class="top"><div><span class="label">LAB / 01</span><span class="muted">${t("Синтетические данные","Synthetic data")}</span></div>
+  <header class="top"><div><span class="label">ORDERS / LAB</span><span class="muted">${t("Синтетические данные","Synthetic data")}</span></div>
    <div class="tools"><button id="lang" aria-label="${t("Switch to English","Переключить на русский")}">${t("EN","RU")}</button>
    <button id="refresh" title="${t("Обновить отчёт","Refresh report")}" aria-label="${t("Обновить отчёт","Refresh report")}">${icon("refresh",17)}</button>
    <a class="download" download="deployguard-report.json" href="/report.json">${icon("download",17)}${t("Скачать JSON","Export JSON")}</a></div>

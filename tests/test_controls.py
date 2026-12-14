@@ -116,10 +116,15 @@ class Gates(unittest.TestCase):
         self.assertNotIn("secrets", viewer)
         self.assertIn("ALL", viewer["cap_drop"])
         self.assertTrue(viewer["read_only"])
-        self.assertTrue(config["networks"]["report"]["internal"])
+        bridge = config["networks"]["report"]["driver_opts"]
+        self.assertEqual(bridge["com.docker.network.bridge.host_binding_ipv4"], "127.0.0.1")
+        self.assertEqual(bridge["com.docker.network.bridge.enable_ip_masquerade"], "false")
         lab = yaml.safe_load((ROOT / "ops/compose.lab.yaml").read_text())
         reader = lab["services"]["dashboard"]
         self.assertEqual(reader["networks"], ["reports"])
+        self.assertNotIn("reports", lab["services"]["db"]["networks"])
+        for network in lab["networks"].values():
+            self.assertEqual(network["driver_opts"], bridge)
         self.assertEqual(reader["volumes"], ["../.deployguard/public:/reports:ro"])
         self.assertNotIn("secrets", reader)
         self.assertNotIn("docker.sock", json.dumps(lab))

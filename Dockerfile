@@ -1,4 +1,6 @@
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM python:3.12.16-alpine3.25@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7
+# Apply Alpine security updates available when building the lab artifact.
+RUN apk upgrade --no-cache
 WORKDIR /viewer
 COPY requirements-ui.txt .
 RUN python -m pip install --require-hashes --no-cache-dir -r requirements-ui.txt

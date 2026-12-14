@@ -2,6 +2,7 @@
 
 import os
 import re
+import subprocess
 import time
 from contextlib import contextmanager
 
@@ -40,7 +41,10 @@ def running():
 
 def start():
     if MODE == "compose":
-        compose("up", "-d", "db", timeout=300)
+        try:
+            compose("up", "-d", "--wait", "--wait-timeout", "60", "db", timeout=300)
+        except (OSError, subprocess.SubprocessError):
+            raise GuardError("Compose could not start a healthy PostgreSQL container") from None
     elif not running():
         if not (PG / "PG_VERSION").exists():
             run(
@@ -76,7 +80,11 @@ def start():
             break
         time.sleep(0.2)
     else:
-        raise GuardError("PostgreSQL did not become ready")
+        raise GuardError(
+            "PostgreSQL container started but local port or owner login failed"
+            if MODE == "compose"
+            else "PostgreSQL did not become ready"
+        )
 
 
 def migrate():

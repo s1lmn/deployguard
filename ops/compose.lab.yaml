@@ -121,7 +121,13 @@ secrets:
   db: {file: ../.deployguard/private/db}
   reader: {file: ../.deployguard/private/reader}
 networks:
-  data: {internal: true}
-  edge: {internal: true}
-  reports: {internal: true}
-  metrics: {internal: true}
+  # Docker skips host port publishing on internal-only endpoints. Keep these
+  # bridges separate, loopback-bound and without outgoing masquerading.
+  data: &loopback
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  edge: *loopback
+  reports: *loopback
+  metrics: *loopback

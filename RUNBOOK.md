@@ -44,7 +44,7 @@ scripts/check.sh --exercise
 
 ## Compose
 
-На выделенной VM с Docker Compose v2 вместо нативных демонов установите Python и те же зависимости runner. В чистом checkout:
+На выделенной VM с Docker Engine ≥28, без прямой маршрутизации к контейнерам и с Docker Compose v2 вместо нативных демонов установите Python и те же зависимости runner. В чистом checkout:
 
 ```sh
 export DG_ENGINE=compose

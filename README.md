@@ -41,7 +41,7 @@ python3 -m venv .venv
 | Отдельная БД | 10 000 строк и 2 файла, контрольные суммы совпали |
 | RTO / возраст копии | 0,224 с / 0,115 с. Это не гарантия RPO на сутки |
 
-Доля успешных проб включает запланированный отказ и не равна производственному uptime. PostgreSQL, Nginx, Prometheus и Grafana проверены как локальные процессы. Docker Compose валидирован без запуска daemon. Развёртывание по SSH и применение firewall не проводились. [Все ограничения](LIMITATIONS.md).
+Доля успешных проб включает запланированный отказ и не равна производственному uptime. PostgreSQL, Nginx, Prometheus и Grafana проверены как локальные процессы. В [GitHub Actions](https://github.com/s1lmn/deployguard/actions/runs/49384368274) прошли нативный и контейнерный E2E, а также сборка и Trivy для четырёх образов проекта. Развёртывание по SSH и применение firewall не проводились. [Все ограничения](LIMITATIONS.md).
 
 ### Из чего состоит проект
 
@@ -52,4 +52,4 @@ python3 -m venv .venv
 
 ## English
 
-DeployGuard is a single-host, synthetic deployment and disaster-recovery lab. Run `docker compose up --build` and open http://127.0.0.1:17420, then select **EN**. This starts only a read-only viewer with captured evidence. No credentials or cloud services are required. The separate [native exercise](RUNBOOK.md#native) stages two releases behind Nginx, rejects an unhealthy build, tests a compatible rollback and verifies an encrypted PostgreSQL restore in a disposable database. The checked-in measurements are observations, not an SLA. Docker runtime, privileged host provisioning and remote dispatch still require an isolated host validation.
+DeployGuard is a single-host, synthetic deployment and disaster-recovery lab. Run `docker compose up --build` and open http://127.0.0.1:17420, then select **EN**. This starts only a read-only viewer with captured evidence. No credentials or cloud services are required. The separate [native exercise](RUNBOOK.md#native) stages two releases behind Nginx, rejects an unhealthy build, tests a compatible rollback and verifies an encrypted PostgreSQL restore in a disposable database. The checked-in measurements are observations, not an SLA. GitHub Actions verified the Compose lab and strict scans for all four project images. Privileged host provisioning and remote dispatch still require an isolated host validation.

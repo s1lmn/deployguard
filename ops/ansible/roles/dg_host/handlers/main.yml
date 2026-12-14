@@ -1,0 +1,5 @@
+---
+- name: Reload host firewall
+  become: true
+  ansible.builtin.command: /usr/sbin/ufw reload
+  changed_when: true

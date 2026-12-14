@@ -1,0 +1,16 @@
+[Unit]
+Description=DeployGuard local probes and notification sink
+Requires=docker.service
+After=docker.service
+[Service]
+User=deploy
+WorkingDirectory=/srv/deployguard/repo
+Environment=DG_ENGINE=compose DG_INTERVAL=5 DG_GRACE=2 DG_COOLDOWN=180
+ExecStart=/srv/deployguard/repo/dg watch
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

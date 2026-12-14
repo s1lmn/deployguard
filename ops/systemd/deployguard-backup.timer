@@ -1,0 +1,8 @@
+[Unit]
+Description=Twice-daily DeployGuard backups (lab objective only)
+[Timer]
+OnCalendar=*-*-* 00,12:00:00 UTC
+Persistent=true
+RandomizedDelaySec=60
+[Install]
+WantedBy=timers.target

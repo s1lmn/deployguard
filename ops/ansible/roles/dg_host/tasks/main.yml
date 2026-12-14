@@ -1,0 +1,75 @@
+---
+- name: Require an explicit dedicated-host decision
+  ansible.builtin.assert:
+    that:
+      - (dg_sandbox | bool and dg_path is match('^/tmp/dg-test-[a-zA-Z0-9_]+$')) or
+        (dg_accept_isolated_host | bool and dg_path == '/srv/deployguard' and dg_user == 'deploy')
+- name: Prepare Linux host (not run by the unprivileged fixture)
+  when: not dg_sandbox | bool
+  become: true
+  block:
+    - name: Check the lab operating system
+      ansible.builtin.setup:
+        gather_subset: [min]
+    - name: Stop before any change on an unsupported host
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Debian'
+          - ansible_facts.distribution_major_version == '13'
+    - name: Install distro packages
+      ansible.builtin.apt:
+        name: [docker.io, docker-cli, docker-compose, ufw, python3, python3-venv, git, openssh-server]
+        state: present
+        cache_valid_time: 3600
+        update_cache: true
+    - name: Use a named lab operator with a locked password
+      ansible.builtin.user:
+        name: deploy
+        shell: /bin/bash
+        create_home: true
+        groups: [docker]
+        append: true
+        password_lock: true
+    - name: Start the local Docker service
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+    - name: Preserve SSH access before applying deny-incoming
+      ansible.builtin.command: /usr/sbin/ufw allow 22/tcp
+      environment: {LANG: C, LC_ALL: C}
+      register: ssh_rule
+      changed_when: "'added' in ssh_rule.stdout"
+    - name: Check default incoming policy
+      ansible.builtin.lineinfile:
+        path: /etc/default/ufw
+        regexp: '^DEFAULT_INPUT_POLICY='
+        line: 'DEFAULT_INPUT_POLICY="DROP"'
+      notify: Reload host firewall
+    - name: Read firewall state
+      ansible.builtin.command: /usr/sbin/ufw status
+      environment: {LANG: C, LC_ALL: C}
+      register: fw
+      changed_when: false
+    - name: Enable firewall on dedicated lab only
+      ansible.builtin.command: /usr/sbin/ufw --force enable
+      when: "'Status: inactive' in fw.stdout"
+      changed_when: true
+    - name: Validate Compose V2
+      ansible.builtin.command: docker compose version
+      changed_when: false
+- name: Prepare workspace without modifying a checkout
+  become: "{{ not (dg_sandbox | bool) }}"
+  ansible.builtin.file:
+    path: "{{ dg_path }}{{ item }}"
+    state: directory
+    owner: "{{ omit if dg_sandbox | bool else dg_user }}"
+    mode: "0700"
+  loop: ["", "/repo", "/operations"]
+- name: Install restricted SSH dispatcher
+  become: "{{ not (dg_sandbox | bool) }}"
+  ansible.builtin.copy:
+    src: dispatch
+    dest: "{{ dg_path }}/operations/dispatch"
+    owner: "{{ omit if dg_sandbox | bool else dg_user }}"
+    mode: "0700"

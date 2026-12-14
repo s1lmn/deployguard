@@ -1,0 +1,948 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DeployGuard · evidence API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/releases": {
+      "get": {
+        "summary": "Releases",
+        "operationId": "releases_releases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Release"
+                  },
+                  "type": "array",
+                  "title": "Response Releases Releases Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deployments": {
+      "get": {
+        "summary": "Deployments",
+        "operationId": "deployments_deployments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Deployment"
+                  },
+                  "type": "array",
+                  "title": "Response Deployments Deployments Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health-summary": {
+      "get": {
+        "summary": "Health Summary",
+        "operationId": "health_summary_health_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidents": {
+      "get": {
+        "summary": "Incidents",
+        "operationId": "incidents_incidents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  },
+                  "type": "array",
+                  "title": "Response Incidents Incidents Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/backups": {
+      "get": {
+        "summary": "Backups",
+        "operationId": "backups_backups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Backup"
+                  },
+                  "type": "array",
+                  "title": "Response Backups Backups Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/restore-drills": {
+      "get": {
+        "summary": "Restore Drills",
+        "operationId": "restore_drills_restore_drills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Drill"
+                  },
+                  "type": "array",
+                  "title": "Response Restore Drills Restore Drills Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit-report": {
+      "get": {
+        "summary": "Audit Report",
+        "operationId": "audit_report_audit_report_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Audit"
+                  },
+                  "type": "array",
+                  "title": "Response Audit Report Audit Report Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report.json": {
+      "get": {
+        "summary": "Report",
+        "operationId": "report_report_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "Metrics",
+        "operationId": "metrics_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain; version=0.0.4; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Alert": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "opened",
+              "reminder",
+              "recovered"
+            ],
+            "title": "Event"
+          },
+          "key": {
+            "type": "string",
+            "const": "edge-unavailable",
+            "title": "Key",
+            "default": "edge-unavailable"
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Duration S"
+          },
+          "failed_checks": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Failed Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "event",
+          "duration_s",
+          "failed_checks"
+        ],
+        "title": "Alert"
+      },
+      "Audit": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "findings"
+        ],
+        "title": "Audit"
+      },
+      "Backup": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^b[0-9]{19}$",
+            "title": "Id"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Bytes"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rows"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Files"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          },
+          "data_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Data Sha256"
+          },
+          "files_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Files Sha256"
+          },
+          "verify": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "invalid",
+              "expired"
+            ],
+            "title": "Verify"
+          },
+          "verified_at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "Verified At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "id",
+          "bytes",
+          "rows",
+          "files",
+          "sha256",
+          "data_sha256",
+          "files_sha256",
+          "verify",
+          "verified_at"
+        ],
+        "title": "Backup"
+      },
+      "Deployment": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "version": {
+            "type": "string",
+            "enum": [
+              "v1",
+              "v2",
+              "broken"
+            ],
+            "title": "Version"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "v1",
+                  "v2",
+                  "broken"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "deploy",
+              "rollback"
+            ],
+            "title": "Action"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "blocked",
+              "unchanged",
+              "reverted"
+            ],
+            "title": "Status"
+          },
+          "smoke": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "failed",
+              "skipped"
+            ],
+            "title": "Smoke"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "promotion",
+              "manual",
+              "unhealthy",
+              "incompatible",
+              "postcheck",
+              "unchanged",
+              "reconciled"
+            ],
+            "title": "Reason"
+          },
+          "artifact": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Artifact"
+          },
+          "switch_ms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Switch Ms"
+          },
+          "probes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Probes",
+            "default": 0
+          },
+          "failed_probes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Failed Probes",
+            "default": 0
+          },
+          "outage_ms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outage Ms"
+          },
+          "resolution_ms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "version",
+          "previous",
+          "action",
+          "status",
+          "smoke",
+          "reason",
+          "artifact"
+        ],
+        "title": "Deployment"
+      },
+      "Drill": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "backup": {
+            "type": "string",
+            "pattern": "^b[0-9]{19}$",
+            "title": "Backup"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rows"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Files"
+          },
+          "checksums": {
+            "type": "boolean",
+            "title": "Checksums"
+          },
+          "read_test": {
+            "type": "boolean",
+            "title": "Read Test"
+          },
+          "isolated": {
+            "type": "boolean",
+            "title": "Isolated"
+          },
+          "rpo_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rpo S"
+          },
+          "rto_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rto S"
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "backup",
+          "rows",
+          "files",
+          "checksums",
+          "read_test",
+          "isolated",
+          "rpo_s",
+          "rto_s",
+          "success"
+        ],
+        "title": "Drill"
+      },
+      "Finding": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "health",
+              "disk",
+              "memory",
+              "tls",
+              "permissions",
+              "backup",
+              "restore",
+              "schema",
+              "routing",
+              "config",
+              "cpu",
+              "services"
+            ],
+            "title": "Key"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warning",
+              "critical",
+              "not_applicable"
+            ],
+            "title": "Level"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "level",
+          "value"
+        ],
+        "title": "Finding"
+      },
+      "Job": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "up",
+              "deploy",
+              "rollback",
+              "backup",
+              "verify",
+              "retention",
+              "drill",
+              "audit",
+              "down",
+              "exercise",
+              "probe",
+              "reconcile",
+              "stop-app",
+              "start-app"
+            ],
+            "title": "Action"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "interrupted",
+              "blocked"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "action",
+          "status"
+        ],
+        "title": "Job"
+      },
+      "Release": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "v1",
+              "v2",
+              "broken"
+            ],
+            "title": "Version"
+          },
+          "artifact": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Artifact"
+          },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit"
+          },
+          "image": {
+            "type": "string",
+            "pattern": "^deployguard/orders:(v1|v2|broken)-1\\.0\\.0$",
+            "title": "Image"
+          },
+          "image_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Id"
+          },
+          "env_ref": {
+            "type": "string",
+            "const": "reader-file-v1",
+            "title": "Env Ref",
+            "default": "reader-file-v1"
+          },
+          "min_schema": {
+            "type": "integer",
+            "title": "Min Schema",
+            "default": 1
+          },
+          "max_schema": {
+            "type": "integer",
+            "title": "Max Schema",
+            "default": 1
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "artifact",
+          "commit",
+          "image",
+          "at"
+        ],
+        "title": "Release"
+      },
+      "Report": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "Generated At"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "native",
+              "compose"
+            ],
+            "title": "Mode"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "v1",
+                  "v2",
+                  "broken"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "interval_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Interval S"
+          },
+          "grace_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Grace S"
+          },
+          "cooldown_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cooldown S"
+          },
+          "releases": {
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            },
+            "type": "array",
+            "title": "Releases"
+          },
+          "deployments": {
+            "items": {
+              "$ref": "#/components/schemas/Deployment"
+            },
+            "type": "array",
+            "title": "Deployments"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/Sample"
+            },
+            "type": "array",
+            "title": "Samples"
+          },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array",
+            "title": "Incidents"
+          },
+          "backups": {
+            "items": {
+              "$ref": "#/components/schemas/Backup"
+            },
+            "type": "array",
+            "title": "Backups"
+          },
+          "drills": {
+            "items": {
+              "$ref": "#/components/schemas/Drill"
+            },
+            "type": "array",
+            "title": "Drills"
+          },
+          "audits": {
+            "items": {
+              "$ref": "#/components/schemas/Audit"
+            },
+            "type": "array",
+            "title": "Audits"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "mode",
+          "interval_s",
+          "grace_s",
+          "cooldown_s"
+        ],
+        "title": "Report"
+      },
+      "Sample": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+            "title": "At"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "v1",
+                  "v2",
+                  "broken"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Latency Ms"
+          },
+          "cpu_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cpu Pct"
+          },
+          "ram_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Ram Pct"
+          },
+          "disk_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Disk Pct"
+          },
+          "free_mb": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Free Mb"
+          },
+          "tls_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls Days"
+          },
+          "services": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "propertyNames": {
+              "enum": [
+                "edge",
+                "db",
+                "v1",
+                "v2",
+                "dashboard",
+                "broken"
+              ]
+            },
+            "type": "object",
+            "title": "Services"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "ok",
+          "version",
+          "latency_ms",
+          "cpu_pct",
+          "ram_pct",
+          "disk_pct",
+          "free_mb",
+          "tls_days",
+          "services"
+        ],
+        "title": "Sample"
+      }
+    }
+  }
+}

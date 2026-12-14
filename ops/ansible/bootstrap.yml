@@ -1,0 +1,5 @@
+---
+- name: Prepare a dedicated Debian 13 lab
+  hosts: lab
+  gather_facts: false
+  roles: [dg_host]

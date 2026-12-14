@@ -1,0 +1,88 @@
+name: Lab checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [native, compose]
+    env:
+      DG_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12.16'
+      - name: Prepare verification tools
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+      - name: Install native lab packages
+        if: matrix.engine == 'native'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nginx postgresql-16 postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+          ansible-playbook -i 'lab,' -c local ops/ansible/bootstrap.yml --syntax-check
+          scripts/bootstrap-test.sh
+      - name: Lint, types, unit, CLI, browser, permissions and recovery
+        run: scripts/check.sh --exercise
+      - name: Persist only sanitized artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: lab-${{ matrix.engine }}-${{ github.sha }}
+          path: |
+            artifacts/pipeline.jsonl
+            artifacts/report.json
+          if-no-files-found: error
+          retention-days: 14
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [dashboard, v1, v2, broken]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build local artifact, never push
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ "$TARGET" = dashboard ]; then
+            docker build -t "dg-ci:$TARGET" .
+          else
+            docker build -f Dockerfile.app --build-arg "RELEASE=$TARGET" -t "dg-ci:$TARGET" .
+          fi
+          docker image inspect "dg-ci:$TARGET" --format '{{.Id}}' > image-id.txt
+      - name: Dependency advisories on the local image
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          image-ref: dg-ci:${{ matrix.target }}
+          scanners: vuln
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          output: image-report.txt
+      - name: Preserve findings even on failure
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: image-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            image-id.txt
+            image-report.txt
+          retention-days: 14

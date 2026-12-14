@@ -1,0 +1,43 @@
+name: Approved lab switch
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Prebuilt lab slot
+        type: choice
+        required: true
+        options: [promote-v1, promote-v2, test-broken, rollback]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-lab-switch
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+  switch:
+    if: github.ref == 'refs/heads/main' && vars.DG_ENABLE_LAB == 'yes'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: isolated-lab
+    steps:
+      - name: Dispatch one fixed action (no arbitrary remote shell)
+        shell: bash
+        env:
+          KNOWN: ${{ secrets.DG_KNOWN_HOSTS }}
+          KEY: ${{ secrets.DG_LAB_KEY }}
+          HOST: ${{ secrets.DG_LAB_HOST }}
+          OP: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          case "$OP" in promote-v1|promote-v2|test-broken|rollback) ;; *) exit 2;; esac
+          [[ "$HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]+$ ]]
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/key" "$dir/hosts"; rmdir "$dir"' EXIT
+          printf '%s\n' "$KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN" > "$dir/hosts"
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=8 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" \
+            -i "$dir/key" "deploy@$HOST" "$OP $GITHUB_SHA"

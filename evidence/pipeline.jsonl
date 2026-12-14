@@ -1,0 +1,9 @@
+{"at": "2026-12-14T20:11:08.017Z", "event": "ready", "version": "v1", "engine": "native", "viewer": "http://127.0.0.1:17420", "orders": "http://127.0.0.1:17421"}
+{"at": "2026-12-14T20:11:08.758Z", "event": "promoted", "entry": {"at": "2026-12-14T20:11:08.444Z", "version": "v2", "previous": "v1", "action": "deploy", "status": "active", "smoke": "ok", "reason": "promotion", "artifact": "0f7618e97bdde047818a0094ee646bb2c257acacb4b44ae1902f409a39e2b64d", "switch_ms": 252.4, "probes": 8, "failed_probes": 0, "outage_ms": 0.0, "resolution_ms": 42.19}}
+{"at": "2026-12-14T20:11:09.835Z", "event": "rejected", "reason": "unhealthy", "active": "v2"}
+{"at": "2026-12-14T20:11:10.464Z", "event": "rolled-back", "entry": {"at": "2026-12-14T20:11:10.007Z", "version": "v1", "previous": "v2", "action": "rollback", "status": "active", "smoke": "ok", "reason": "manual", "artifact": "968b4644efe89fd1fcdeca97b69504bc04423f8cbcd428e9b9513d21dfccb289", "switch_ms": 374.09, "probes": 10, "failed_probes": 0, "outage_ms": 0.0, "resolution_ms": 52.5}}
+{"at": "2026-12-14T20:11:11.878Z", "event": "alert", "elapsed_s": 1.208, "budget_s": 3.0}
+{"at": "2026-12-14T20:11:12.668Z", "event": "recovered", "notifications": 2}
+{"at": "2026-12-14T20:11:12.965Z", "event": "verified", "rows": 10000, "files": 2, "bytes": 80819, "hash": "4cec5f80b68644b294a3b0568a3832e4109e64febec7ad3c2188d155377e1873"}
+{"at": "2026-12-14T20:11:13.198Z", "event": "restored", "entry": {"at": "2026-12-14T20:11:12.966Z", "backup": "b1797279072945683427", "rows": 10000, "files": 2, "checksums": true, "read_test": true, "isolated": true, "rpo_s": 0.115, "rto_s": 0.224, "success": true}}
+{"at": "2026-12-14T20:11:13.679Z", "event": "audited", "findings": {"health": "ok", "cpu": "ok", "disk": "ok", "memory": "ok", "tls": "not_applicable", "permissions": "ok", "backup": "ok", "restore": "ok", "schema": "ok", "routing": "ok", "config": "ok", "services": "ok"}}

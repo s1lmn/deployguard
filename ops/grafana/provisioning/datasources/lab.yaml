@@ -1,0 +1,11 @@
+apiVersion: 1
+datasources:
+  - name: Lab
+    type: prometheus
+    uid: dg-prom
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 5s

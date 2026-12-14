@@ -135,7 +135,11 @@ def report(r: Snapshot):
     )
 
 
-@app.get("/metrics", response_class=PlainTextResponse)
+class MetricsText(PlainTextResponse):
+    media_type = "text/plain; version=0.0.4; charset=utf-8"
+
+
+@app.get("/metrics", response_class=MetricsText)
 def metrics(r: Snapshot):
     if not r.samples:
         return "# No observations yet\n"

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/bin:/bin
+export DG_ENGINE=compose
+cd /srv/deployguard/repo
+request=${SSH_ORIGINAL_COMMAND:-}
+revision=$(git rev-parse HEAD)
+test -z "$(git status --porcelain --untracked-files=no)" || exit 3
+case "$request" in
+  "promote-v1 $revision") exec ./dg deploy v1 ;;
+  "promote-v2 $revision") exec ./dg deploy v2 ;;
+  "test-broken $revision") exec ./dg deploy broken ;;
+  "rollback $revision") exec ./dg rollback ;;
+  *) echo "Unknown lab action" >&2; exit 2 ;;
+esac

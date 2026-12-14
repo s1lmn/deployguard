@@ -65,7 +65,16 @@ def measure_switch(version):
     started = time.monotonic()
     try:
         runtime.route(version)
-        ok = runtime.wait_for(lambda: runtime.ready("edge", version), 5)
+
+        # A graceful Nginx reload briefly overlaps old and new workers.
+        # Require stable routing across that window, not one lucky request.
+        def stable():
+            if not runtime.ready("edge", version):
+                return False
+            time.sleep(0.16)
+            return runtime.ready("edge", version) and runtime.health("edge") == version
+
+        ok = runtime.wait_for(stable, 5)
     finally:
         stop.set()
         thread.join(timeout=2)

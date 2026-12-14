@@ -105,7 +105,7 @@ def initialise():
         raise GuardError("Use the original DG_ENGINE or a fresh demo checkout")
     if not marker.exists():
         write(marker, MODE)
-    for name in ("db", "reader", "grafana", "archive"):
+    for name in ("db", "reader", "archive"):
         secret = PRIVATE / name
         if secret.is_symlink():
             raise GuardError("Unexpected secret path")

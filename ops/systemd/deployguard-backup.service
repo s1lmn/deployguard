@@ -1,0 +1,18 @@
+[Unit]
+Description=DeployGuard authenticated backup and verify
+Requires=docker.service
+After=docker.service
+StartLimitIntervalSec=1800
+StartLimitBurst=4
+[Service]
+Type=oneshot
+User=deploy
+WorkingDirectory=/srv/deployguard/repo
+Environment=DG_ENGINE=compose DG_KEEP=7
+ExecStart=/srv/deployguard/repo/dg backup
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=10min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

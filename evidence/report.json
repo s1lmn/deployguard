@@ -1,0 +1,820 @@
+{
+  "generated_at": "2026-12-14T20:11:15.202Z",
+  "mode": "native",
+  "active": "v1",
+  "interval_s": 1.0,
+  "grace_s": 1.0,
+  "cooldown_s": 180.0,
+  "releases": [
+    {
+      "version": "v1",
+      "artifact": "968b4644efe89fd1fcdeca97b69504bc04423f8cbcd428e9b9513d21dfccb289",
+      "commit": "0b7f2da059fbfdb25f136e410ec47870b28de413",
+      "image": "deployguard/orders:v1-1.0.0",
+      "image_id": null,
+      "env_ref": "reader-file-v1",
+      "min_schema": 1,
+      "max_schema": 1,
+      "at": "2026-12-14T20:11:05.752Z"
+    },
+    {
+      "version": "v2",
+      "artifact": "0f7618e97bdde047818a0094ee646bb2c257acacb4b44ae1902f409a39e2b64d",
+      "commit": "0b7f2da059fbfdb25f136e410ec47870b28de413",
+      "image": "deployguard/orders:v2-1.0.0",
+      "image_id": null,
+      "env_ref": "reader-file-v1",
+      "min_schema": 1,
+      "max_schema": 1,
+      "at": "2026-12-14T20:11:08.443Z"
+    },
+    {
+      "version": "v2",
+      "artifact": "0f7618e97bdde047818a0094ee646bb2c257acacb4b44ae1902f409a39e2b64d",
+      "commit": "0b7f2da059fbfdb25f136e410ec47870b28de413",
+      "image": "deployguard/orders:v2-1.0.0",
+      "image_id": null,
+      "env_ref": "reader-file-v1",
+      "min_schema": 1,
+      "max_schema": 1,
+      "at": "2026-12-14T20:11:08.796Z"
+    },
+    {
+      "version": "broken",
+      "artifact": "1200281df712ef9b3910ec10e13dafffa02e3b84dcfc06dd40778d5daba61696",
+      "commit": "0b7f2da059fbfdb25f136e410ec47870b28de413",
+      "image": "deployguard/orders:broken-1.0.0",
+      "image_id": null,
+      "env_ref": "reader-file-v1",
+      "min_schema": 1,
+      "max_schema": 1,
+      "at": "2026-12-14T20:11:09.615Z"
+    },
+    {
+      "version": "v1",
+      "artifact": "968b4644efe89fd1fcdeca97b69504bc04423f8cbcd428e9b9513d21dfccb289",
+      "commit": "0b7f2da059fbfdb25f136e410ec47870b28de413",
+      "image": "deployguard/orders:v1-1.0.0",
+      "image_id": null,
+      "env_ref": "reader-file-v1",
+      "min_schema": 1,
+      "max_schema": 1,
+      "at": "2026-12-14T20:11:10.005Z"
+    }
+  ],
+  "deployments": [
+    {
+      "at": "2026-12-14T20:11:05.754Z",
+      "version": "v1",
+      "previous": null,
+      "action": "deploy",
+      "status": "active",
+      "smoke": "ok",
+      "reason": "initial",
+      "artifact": "968b4644efe89fd1fcdeca97b69504bc04423f8cbcd428e9b9513d21dfccb289",
+      "switch_ms": 277.95,
+      "probes": 8,
+      "failed_probes": 2,
+      "outage_ms": 64.51,
+      "resolution_ms": 51.33
+    },
+    {
+      "at": "2026-12-14T20:11:08.444Z",
+      "version": "v2",
+      "previous": "v1",
+      "action": "deploy",
+      "status": "active",
+      "smoke": "ok",
+      "reason": "promotion",
+      "artifact": "0f7618e97bdde047818a0094ee646bb2c257acacb4b44ae1902f409a39e2b64d",
+      "switch_ms": 252.4,
+      "probes": 8,
+      "failed_probes": 0,
+      "outage_ms": 0.0,
+      "resolution_ms": 42.19
+    },
+    {
+      "at": "2026-12-14T20:11:08.800Z",
+      "version": "v2",
+      "previous": "v2",
+      "action": "deploy",
+      "status": "unchanged",
+      "smoke": "ok",
+      "reason": "unchanged",
+      "artifact": "0f7618e97bdde047818a0094ee646bb2c257acacb4b44ae1902f409a39e2b64d",
+      "switch_ms": null,
+      "probes": 0,
+      "failed_probes": 0,
+      "outage_ms": null,
+      "resolution_ms": null
+    },
+    {
+      "at": "2026-12-14T20:11:09.617Z",
+      "version": "broken",
+      "previous": "v2",
+      "action": "deploy",
+      "status": "blocked",
+      "smoke": "failed",
+      "reason": "unhealthy",
+      "artifact": "1200281df712ef9b3910ec10e13dafffa02e3b84dcfc06dd40778d5daba61696",
+      "switch_ms": null,
+      "probes": 0,
+      "failed_probes": 0,
+      "outage_ms": null,
+      "resolution_ms": null
+    },
+    {
+      "at": "2026-12-14T20:11:10.007Z",
+      "version": "v1",
+      "previous": "v2",
+      "action": "rollback",
+      "status": "active",
+      "smoke": "ok",
+      "reason": "manual",
+      "artifact": "968b4644efe89fd1fcdeca97b69504bc04423f8cbcd428e9b9513d21dfccb289",
+      "switch_ms": 374.09,
+      "probes": 10,
+      "failed_probes": 0,
+      "outage_ms": 0.0,
+      "resolution_ms": 52.5
+    }
+  ],
+  "samples": [
+    {
+      "at": "2026-12-14T20:11:06.118Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 11.19,
+      "cpu_pct": 61.1,
+      "ram_pct": 57.5,
+      "disk_pct": 65.7,
+      "free_mb": 6491,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:07.259Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 8.96,
+      "cpu_pct": 56.1,
+      "ram_pct": 57.3,
+      "disk_pct": 65.8,
+      "free_mb": 6476,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:07.937Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 19.04,
+      "cpu_pct": 70.9,
+      "ram_pct": 58.2,
+      "disk_pct": 66.0,
+      "free_mb": 6447,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:08.072Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 22.08,
+      "cpu_pct": 88.9,
+      "ram_pct": 56.2,
+      "disk_pct": 66.0,
+      "free_mb": 6436,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:08.166Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 12.76,
+      "cpu_pct": 87.7,
+      "ram_pct": 56.5,
+      "disk_pct": 66.0,
+      "free_mb": 6436,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:08.262Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 16.99,
+      "cpu_pct": 72.2,
+      "ram_pct": 56.8,
+      "disk_pct": 66.0,
+      "free_mb": 6435,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:08.351Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 11.88,
+      "cpu_pct": 50.0,
+      "ram_pct": 57.0,
+      "disk_pct": 66.0,
+      "free_mb": 6435,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:08.850Z",
+      "ok": true,
+      "version": "v2",
+      "latency_ms": 8.47,
+      "cpu_pct": 36.4,
+      "ram_pct": 57.9,
+      "disk_pct": 66.1,
+      "free_mb": 6430,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:09.904Z",
+      "ok": true,
+      "version": "v2",
+      "latency_ms": 18.98,
+      "cpu_pct": 46.4,
+      "ram_pct": 60.0,
+      "disk_pct": 66.1,
+      "free_mb": 6414,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:10.525Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 8.13,
+      "cpu_pct": 46.3,
+      "ram_pct": 61.2,
+      "disk_pct": 66.2,
+      "free_mb": 6409,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:10.722Z",
+      "ok": false,
+      "version": null,
+      "latency_ms": 0.56,
+      "cpu_pct": 43.9,
+      "ram_pct": 61.5,
+      "disk_pct": 66.2,
+      "free_mb": 6407,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": false,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:11.723Z",
+      "ok": false,
+      "version": null,
+      "latency_ms": 1.57,
+      "cpu_pct": 54.5,
+      "ram_pct": 62.2,
+      "disk_pct": 66.2,
+      "free_mb": 6401,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": false,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:11.806Z",
+      "ok": false,
+      "version": null,
+      "latency_ms": 0.65,
+      "cpu_pct": 26.4,
+      "ram_pct": 62.3,
+      "disk_pct": 66.2,
+      "free_mb": 6401,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": false,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:12.421Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 7.81,
+      "cpu_pct": 38.2,
+      "ram_pct": 63.1,
+      "disk_pct": 66.2,
+      "free_mb": 6400,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:12.513Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 15.25,
+      "cpu_pct": 34.5,
+      "ram_pct": 59.7,
+      "disk_pct": 66.4,
+      "free_mb": 6364,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:12.593Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 8.59,
+      "cpu_pct": 28.8,
+      "ram_pct": 59.9,
+      "disk_pct": 66.4,
+      "free_mb": 6364,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:12.776Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 9.59,
+      "cpu_pct": 53.7,
+      "ram_pct": 60.5,
+      "disk_pct": 66.4,
+      "free_mb": 6364,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:13.211Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 9.2,
+      "cpu_pct": 29.1,
+      "ram_pct": 61.3,
+      "disk_pct": 66.5,
+      "free_mb": 6343,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:13.291Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 8.81,
+      "cpu_pct": 29.1,
+      "ram_pct": 61.4,
+      "disk_pct": 66.5,
+      "free_mb": 6343,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:13.391Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 13.72,
+      "cpu_pct": 47.2,
+      "ram_pct": 61.8,
+      "disk_pct": 66.5,
+      "free_mb": 6343,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:13.477Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 11.0,
+      "cpu_pct": 57.4,
+      "ram_pct": 62.3,
+      "disk_pct": 66.5,
+      "free_mb": 6343,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:13.573Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 13.88,
+      "cpu_pct": 55.6,
+      "ram_pct": 62.4,
+      "disk_pct": 66.5,
+      "free_mb": 6343,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    },
+    {
+      "at": "2026-12-14T20:11:15.092Z",
+      "ok": true,
+      "version": "v1",
+      "latency_ms": 20.18,
+      "cpu_pct": 62.3,
+      "ram_pct": 65.4,
+      "disk_pct": 66.5,
+      "free_mb": 6342,
+      "tls_days": null,
+      "services": {
+        "dashboard": true,
+        "edge": true,
+        "v1": true,
+        "v2": true,
+        "broken": false,
+        "db": true
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "at": "2026-12-14T20:11:11.723Z",
+      "event": "opened",
+      "key": "edge-unavailable",
+      "duration_s": 1.001,
+      "failed_checks": 2
+    },
+    {
+      "at": "2026-12-14T20:11:12.421Z",
+      "event": "recovered",
+      "key": "edge-unavailable",
+      "duration_s": 1.699,
+      "failed_checks": 3
+    }
+  ],
+  "backups": [
+    {
+      "at": "2026-12-14T20:11:12.668Z",
+      "id": "b1797279072755640344",
+      "bytes": 80819,
+      "rows": 10000,
+      "files": 2,
+      "sha256": "6185ec67a7bd37c8b39cc44538180f82b2331144b06fd290d74e038afe46ec81",
+      "data_sha256": "4c4878587cfaf396f383e8655a5563fa2c789dc8bdc81f8350c2e32f2619fc3c",
+      "files_sha256": "106a5009449cbbdb9562f23e0e12426bb1d9a32242d8f799f944cd70d53348ab",
+      "verify": "ok",
+      "verified_at": "2026-12-14T20:11:15.172Z"
+    },
+    {
+      "at": "2026-12-14T20:11:12.851Z",
+      "id": "b1797279072945683427",
+      "bytes": 80819,
+      "rows": 10000,
+      "files": 2,
+      "sha256": "4cec5f80b68644b294a3b0568a3832e4109e64febec7ad3c2188d155377e1873",
+      "data_sha256": "4c4878587cfaf396f383e8655a5563fa2c789dc8bdc81f8350c2e32f2619fc3c",
+      "files_sha256": "106a5009449cbbdb9562f23e0e12426bb1d9a32242d8f799f944cd70d53348ab",
+      "verify": "ok",
+      "verified_at": "2026-12-14T20:11:15.173Z"
+    }
+  ],
+  "drills": [
+    {
+      "at": "2026-12-14T20:11:12.966Z",
+      "backup": "b1797279072945683427",
+      "rows": 10000,
+      "files": 2,
+      "checksums": true,
+      "read_test": true,
+      "isolated": true,
+      "rpo_s": 0.115,
+      "rto_s": 0.224,
+      "success": true
+    }
+  ],
+  "audits": [
+    {
+      "at": "2026-12-14T20:11:13.673Z",
+      "findings": [
+        {
+          "key": "health",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "cpu",
+          "level": "ok",
+          "value": 55.6,
+          "limit": 95.0
+        },
+        {
+          "key": "disk",
+          "level": "ok",
+          "value": 6343.0,
+          "limit": 512.0
+        },
+        {
+          "key": "memory",
+          "level": "ok",
+          "value": 62.4,
+          "limit": 90.0
+        },
+        {
+          "key": "tls",
+          "level": "not_applicable",
+          "value": null,
+          "limit": 15.0
+        },
+        {
+          "key": "permissions",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "backup",
+          "level": "ok",
+          "value": 0.8,
+          "limit": 86400.0
+        },
+        {
+          "key": "restore",
+          "level": "ok",
+          "value": 0.224,
+          "limit": 900.0
+        },
+        {
+          "key": "schema",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "routing",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "config",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "services",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        }
+      ]
+    },
+    {
+      "at": "2026-12-14T20:11:15.197Z",
+      "findings": [
+        {
+          "key": "health",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "cpu",
+          "level": "ok",
+          "value": 62.3,
+          "limit": 95.0
+        },
+        {
+          "key": "disk",
+          "level": "ok",
+          "value": 6342.0,
+          "limit": 512.0
+        },
+        {
+          "key": "memory",
+          "level": "ok",
+          "value": 65.4,
+          "limit": 90.0
+        },
+        {
+          "key": "tls",
+          "level": "not_applicable",
+          "value": null,
+          "limit": 15.0
+        },
+        {
+          "key": "permissions",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "backup",
+          "level": "ok",
+          "value": 2.322,
+          "limit": 86400.0
+        },
+        {
+          "key": "restore",
+          "level": "ok",
+          "value": 0.224,
+          "limit": 900.0
+        },
+        {
+          "key": "schema",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "routing",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "config",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        },
+        {
+          "key": "services",
+          "level": "ok",
+          "value": true,
+          "limit": null
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "at": "2026-12-14T20:11:04.100Z",
+      "action": "up",
+      "status": "done"
+    },
+    {
+      "at": "2026-12-14T20:11:07.136Z",
+      "action": "up",
+      "status": "done"
+    },
+    {
+      "at": "2026-12-14T20:11:07.725Z",
+      "action": "exercise",
+      "status": "done"
+    },
+    {
+      "at": "2026-12-14T20:11:14.600Z",
+      "action": "verify",
+      "status": "done"
+    },
+    {
+      "at": "2026-12-14T20:11:15.067Z",
+      "action": "audit",
+      "status": "done"
+    }
+  ]
+}

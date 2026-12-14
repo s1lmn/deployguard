@@ -1,0 +1,127 @@
+name: dg-isolated-lab
+x-restricted: &restricted
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 64
+  mem_limit: 192m
+  init: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,mode=1777"]
+x-service: &orders
+  <<: *restricted
+  user: "${DG_UID:-10001}:${DG_GID:-10001}"
+  environment:
+    DG_DB_HOST: db
+    DG_DB_PORT: "5432"
+    DG_READER_FILE: /run/secrets/reader
+    DG_FILES: /assets
+  secrets: [reader]
+  volumes: ["../.deployguard/assets:/assets:ro"]
+  networks: [data,edge]
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17.12-trixie@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_USER: dg_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db
+      POSTGRES_DB: dg_orders
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    secrets: [db]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [data]
+    ports: ["127.0.0.1:17425:5432"]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","dg_owner","-d","dg_orders"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    mem_limit: 512m
+    pids_limit: 128
+  v1:
+    <<: *orders
+    image: deployguard/orders:v1-1.0.0
+    build:
+      context: ..
+      dockerfile: Dockerfile.app
+      args: { RELEASE: v1 }
+    ports: ["127.0.0.1:17422:8000"]
+  v2:
+    <<: *orders
+    image: deployguard/orders:v2-1.0.0
+    build:
+      context: ..
+      dockerfile: Dockerfile.app
+      args: { RELEASE: v2 }
+    ports: ["127.0.0.1:17423:8000"]
+  broken:
+    <<: *orders
+    image: deployguard/orders:broken-1.0.0
+    build:
+      context: ..
+      dockerfile: Dockerfile.app
+      args: { RELEASE: broken }
+    ports: ["127.0.0.1:17424:8000"]
+  edge:
+    <<: *restricted
+    image: nginx:1.30.2-alpine@sha256:5f979dcfed4ce6461873f087e8c980d6e29b084b9e8776d9704a7e989b5f4898
+    user: "101:101"
+    entrypoint: ["nginx","-p","/tmp/","-c","/etc/dg/nginx.conf","-g","daemon off;"]
+    volumes: ["../.deployguard/edge:/etc/dg:ro"]
+    ports: ["127.0.0.1:17421:8080"]
+    networks: [edge]
+  dashboard:
+    <<: *restricted
+    image: deployguard/viewer:1.0.0
+    build: ..
+    volumes: ["../.deployguard/public:/reports:ro"]
+    environment: { DG_REPORT: /reports/report.json }
+    ports: ["127.0.0.1:17420:8000"]
+    networks: [reports]
+  prometheus:
+    profiles: [metrics]
+    image: prom/prometheus:v3.7.3@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.retention.time=24h","--storage.tsdb.retention.size=150MB"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "promdata:/prometheus"]
+    networks: [reports,metrics]
+    ports: ["127.0.0.1:17427:9090"]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 384m
+  grafana:
+    profiles: [metrics]
+    image: grafana/grafana:12.4.17@sha256:dd99fc996790aa7d70afa503d81df867f5be799277f5b63386a3e94b6f17181b
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED: "true"
+      GF_SECURITY_COOKIE_SAMESITE: strict
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/dg:ro
+      - grafdata:/var/lib/grafana
+    networks: [metrics]
+    ports: ["127.0.0.1:17426:3000"]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    depends_on: [prometheus]
+volumes:
+  pgdata:
+  promdata:
+  grafdata:
+secrets:
+  db: {file: ../.deployguard/private/db}
+  reader: {file: ../.deployguard/private/reader}
+networks:
+  data: {internal: true}
+  edge: {internal: true}
+  reports: {internal: true}
+  metrics: {internal: true}

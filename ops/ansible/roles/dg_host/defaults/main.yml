@@ -1,0 +1,5 @@
+---
+dg_accept_isolated_host: false
+dg_sandbox: false
+dg_path: /srv/deployguard
+dg_user: deploy

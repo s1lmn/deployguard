@@ -1,0 +1,359 @@
+{
+  "title": "DeployGuard · Synthetic lab",
+  "uid": "deployguard-lab",
+  "version": 1,
+  "schemaVersion": 39,
+  "editable": false,
+  "timezone": "utc",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Edge · last probe",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dg_up",
+          "legendFormat": "Health 0 / 1",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Freshness · sample age",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - dg_sample_time_seconds",
+          "legendFormat": "Age",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Restore time",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dg_rto_seconds",
+          "legendFormat": "RTO",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Age at restore",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dg_rpo_seconds",
+          "legendFormat": "RPO",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Latency · GET /healthz",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dg_latency_ms",
+          "legendFormat": "Nginx + API + DB",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Host · usage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dg_cpu_pct",
+          "legendFormat": "CPU",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "dg_ram_pct",
+          "legendFormat": "RAM",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "dg_disk_pct",
+          "legendFormat": "Disk",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Availability · sampled synthetic exercise",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dg-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dg_up",
+          "legendFormat": "Probe",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "up{job=\"deployguard\"}",
+          "legendFormat": "Exporter",
+          "datasource": {
+            "uid": "dg-prom",
+            "type": "prometheus"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    }
+  ]
+}

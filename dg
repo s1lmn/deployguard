@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ -x .venv/bin/python ]; then set -- .venv/bin/python "$@"; else set -- python3 "$@"; fi
+python="$1"
+shift
+exec "$python" -c 'import sys; from deployguard.cli import main; sys.exit(main())' "$@"

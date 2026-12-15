@@ -100,6 +100,10 @@ def prepare():
 
 
 def initialise():
+    # Losing the public catalog does not mean the encrypted archive is empty.
+    # Do not silently generate replacement secrets or overwrite the catalog.
+    if not REPORT.exists() and any(BACKUPS.glob("*.dgenc")):
+        raise GuardError("Local catalog missing; recover matching report and keys first")
     marker = PRIVATE / "engine"
     if marker.exists() and marker.read_text() != MODE:
         raise GuardError("Use the original DG_ENGINE or a fresh demo checkout")

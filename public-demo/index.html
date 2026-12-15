@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>DeployGuard / Выбор резервной копии</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="policy.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="mark">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#bbe6c2" d="M3 4h30v14c0 6-7 12-15 15C10 30 3 24 3 18Z"/>
+          <path d="M7 17h5l4-7 4 14 4-7h5" fill="none" stroke="#103936" stroke-width="2.8" stroke-linejoin="round"/>
+        </svg>DeployGuard
+      </div>
+      <span class="top-note" data-i="local"></span>
+      <button id="reset" type="button" class="reset"><span aria-hidden="true">↺</span> <span data-i="reset"></span></button>
+      <button id="lang" type="button">EN</button>
+    </div>
+  </header>
+  <noscript>Для расчёта включите JavaScript. / Enable JavaScript for the exercise.</noscript>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow" data-i="intro"></p>
+      <h1 data-i="title"></h1>
+      <p data-i="lead"></p>
+    </section>
+    <div class="exercise">
+      <section class="desk" aria-labelledby="settings">
+        <h2 class="sr" id="settings" data-i="settings"></h2>
+        <div class="fields">
+          <fieldset>
+            <legend data-i="limit"></legend>
+            <div class="switch" id="windows">
+              <button type="button" id="window-5" data-min="5"></button>
+              <button type="button" id="window-15" data-min="15"></button>
+              <button type="button" id="window-30" data-min="30"></button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-i="latest"></legend>
+            <div class="switch" id="statuses">
+              <button type="button" id="status-damaged" data-mode="damaged" data-i="damaged"></button>
+              <button type="button" id="status-ok" data-mode="ok" data-i="ok"></button>
+              <button type="button" id="status-future" data-mode="future" data-i="clock"></button>
+            </div>
+          </fieldset>
+        </div>
+        <div class="ledger">
+          <div class="ledger-head">
+            <h2 data-i="copies"></h2>
+            <span class="mono" data-i="instant"></span>
+          </div>
+          <div class="row heading" aria-hidden="true">
+            <span data-i="time"></span><span data-i="age"></span><span data-i="state"></span>
+          </div>
+          <ol id="rows"></ol>
+          <div class="key"><span class="swatch"></span><span id="legend"></span></div>
+        </div>
+      </section>
+      <section class="plan" id="plan" aria-labelledby="plan-heading" data-tone="stop">
+        <div class="plan-header">
+          <h2 id="plan-heading" class="eyebrow" data-i="plan"></h2>
+          <span class="index mono" aria-hidden="true">DG / 03</span>
+        </div>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <p id="verdict"></p>
+          <p id="details"></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="choose"></button>
+          <button type="button" id="download" data-i="download" hidden></button>
+        </div>
+        <p class="caution" data-i="caution"></p>
+      </section>
+    </div>
+    <section class="log" aria-labelledby="evidence">
+      <div class="log-label">
+        <h2 id="evidence" data-i="evidence"></h2>
+        <span class="mono">14.12.2026 · UTC</span>
+      </div>
+      <div class="log-main">
+        <div class="steps" id="log-options">
+          <button id="release" type="button" data-i="release"></button>
+          <button id="failure" type="button" data-i="failure"></button>
+          <button id="restore" type="button" data-i="restore"></button>
+        </div>
+        <div aria-live="polite">
+          <p id="log-text"></p>
+          <p id="source" class="mono"></p>
+        </div>
+      </div>
+    </section>
+    <footer data-i="foot"></footer>
+  </main>
+</body>
+</html>

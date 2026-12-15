@@ -1,8 +1,12 @@
 # DeployGuard · выпуск версий и восстановление заказов
 
+**[Открыть публичное демо](https://egor-ivanov-demo-lab.s1lm3n.chatgpt.site/deployguard/index.html)** · Вымышленные данные, сброс в браузере, без подключения к боевым системам.
+
 **Как обновить магазин, не направив покупателей на сломанную версию? А если последняя копия заказов повреждена?** В этом учебном магазине Nginx оставляет рабочую версию на линии. Для восстановления оператор видит, какая копия ещё годится и сколько изменений он рискует потерять.
 
-[Видео · 69 с](https://raw.githubusercontent.com/s1lmn/deployguard/main/evidence/demo.mp4) · [Релизы на экране](evidence/screenshots/02-releases.png) · [Отказ и восстановление в JSON](evidence/recovery-window.json) · [Тесты в GitHub Actions](https://github.com/s1lmn/deployguard/actions/workflows/ci.yml) · [English](#english)
+**Попробовать без установки:** скачайте [папку демо](public-demo/) вместе с остальным репозиторием и откройте [index.html](public-demo/index.html) в браузере. Поменяйте учебный лимит с 5 на 15 минут и выберите снимок. Страница наглядно покажет, какие изменения могут потеряться. Никаких команд на сервере. [Скриншот](evidence/screenshots/06-planner.png) · [Сценарий](DEMO.md) · [Карточка проекта RU/EN](PORTFOLIO.md).
+
+[Видео · 69 с](https://raw.githubusercontent.com/s1lmn/deployguard/main/evidence/demo.mp4) · [Релизы на экране](evidence/screenshots/02-releases.png) · [Отказ и восстановление в JSON](evidence/recovery-window.json) · [Тесты в GitHub Actions](https://github.com/s1lmn/deployguard/actions/workflows/ci.yml) · [English](docs/README.en.md)
 
 | Ситуация | Что произошло на стенде | Где проверить |
 |---|---|---|
@@ -69,6 +73,8 @@ python3 -m venv .venv
 У репозитория нет общей открытой лицензии. Условия использования кода согласуются отдельно; [лицензии компонентов](DEPENDENCIES.md) относятся к их авторам.
 
 ## English
+
+**Try it offline.** Open [public-demo/index.html](public-demo/index.html) from a downloaded checkout. Select EN, change the maximum age from 5 to 15 minutes, choose the 14:18 snapshot and download the exercise plan. The decision stays in your tab and cannot run a restore. The [nine scenarios](tests/test_public_demo.py) match the local Python planner for the supplied checks. [Desktop preview](evidence/screenshots/06-planner.png) · [Mobile](evidence/screenshots/07-planner-mobile.png).
 
 DeployGuard is a single-host, synthetic deployment and disaster-recovery lab. Run `docker compose up --build` and open http://127.0.0.1:17420, then select **EN**. This starts only a read-only viewer with captured evidence. No credentials or cloud services are required. The separate [native exercise](RUNBOOK.md#native) stages two releases behind Nginx, rejects an unhealthy build, tests a compatible rollback and verifies an encrypted PostgreSQL restore in a disposable database. The checked-in measurements are observations, not an SLA. GitHub Actions verified the Compose lab and strict scans for all four project images. Privileged host provisioning and remote dispatch still require an isolated host validation.
 

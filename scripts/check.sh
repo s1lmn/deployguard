@@ -7,6 +7,8 @@ ruff check deployguard scripts tests
 ruff format --check deployguard scripts tests
 mypy deployguard scripts tests
 node --check deployguard/ui/ui.js
+node --check public-demo/app.js
+node --check public-demo/policy.js
 python -m unittest discover -s tests -v
 if command -v docker >/dev/null 2>&1; then
   docker compose config --quiet
@@ -24,6 +26,7 @@ if [ -e .deployguard ]; then
   echo 'Use a clean checkout. The exercise will not touch an existing workspace.' >&2; exit 1
 fi
 mkdir -p artifacts
+python tests/demo_browser.py
 # Compose process discovery needs a less aggressive decimal-second budget.
 if [ "${DG_ENGINE:-native}" = compose ]; then DG_INTERVAL=3; else DG_INTERVAL=1; fi
 export DG_INTERVAL DG_GRACE=1 DG_COOLDOWN=180

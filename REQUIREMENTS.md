@@ -14,3 +14,5 @@
 | DG-08 / A5 | [Отдельная БД](deployguard/db.py), [drill](deployguard/backup.py) | Контроль 10 000 строк и файлов Local real. Длительное расписание не наблюдалось |
 | DG-09 | [Readiness](deployguard/monitor.py) | 12 проверок; TLS N/A. [Снимок](evidence/report.json) |
 | DG-10 / A7 | [GET API](deployguard/dashboard.py), [UI](deployguard/ui), [ограниченный образ](Dockerfile) | [Маршруты и модель](tests/test_controls.py), [Chromium](tests/browser.py): Local real. Контейнерный UI CI verified; границы доступа проверены по сборке и конфигурации, это не пентест |
+
+Дополнение 15.12: DG-07/A6 — [проверки целостности каталога](tests/test_recovery.py); DG-08/A5 — [сравнение девяти сценариев](tests/test_public_demo.py); DG-10/A7 — [отдельное демо без доступа к хосту](public-demo/) и [браузерный сценарий](tests/demo_browser.py). Снимки в браузерном упражнении синтетические.

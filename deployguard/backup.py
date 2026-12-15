@@ -144,7 +144,13 @@ def create(r: Report):
 def retain(r: Report, keep=None):
     """A failed verify stops the *whole* prune cycle, including on newest corruption."""
     count = setting("DG_KEEP", 7, 1, 90) if keep is None else max(1, keep)
-    recent = sorted([b for b in r.backups if b.verify != "expired"], key=lambda b: b.id, reverse=True)
+    # Duplicate catalog entries could otherwise point the prune loop at the very
+    # file it just verified. A clock fault must never make that choice either.
+    recent = available(r)
+    if any(check_window(b, None) == "future" for b in recent):
+        raise GuardError("Retention blocked: future snapshot; check the clock")
+    if any(a.at < b.at for a, b in zip(recent, recent[1:], strict=False)):
+        raise GuardError("Retention blocked: inconsistent snapshot chronology")
     states = [verify(b) for b in recent]
     save(r)
     if not recent or not all(states):
@@ -161,7 +167,7 @@ def retain(r: Report, keep=None):
 
 def available(r: Report) -> list[Backup]:
     current = [b for b in r.backups if b.verify != "expired"]
-    if len({b.id for b in current}) != len(current):
+    if len({b.id for b in r.backups}) != len(r.backups):
         raise GuardError("Ambiguous backup id; inspect the catalog")
     return sorted(current, key=lambda b: b.id, reverse=True)
 

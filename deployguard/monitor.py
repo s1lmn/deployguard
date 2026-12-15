@@ -8,8 +8,8 @@ from typing import Literal
 
 import psutil
 
-from . import db, runtime
-from .core import FILES, HOME, NGINX, PRIVATE, age, epoch, journal, now, save, setting, write
+from . import backup, db, runtime
+from .core import FILES, HOME, NGINX, PRIVATE, GuardError, age, epoch, journal, now, save, setting, write
 from .schema import Alert, Audit, Finding, Report, Sample
 
 
@@ -97,12 +97,34 @@ def allowed_file(path: Path):
     return path.is_file() and not path.is_symlink() and not path.stat().st_mode & 0o077
 
 
+def backup_finding(r: Report) -> Finding:
+    """Never turn a negative age into a healthy zero-age backup."""
+    limit = 86400
+    try:
+        current = backup.available(r)
+    except GuardError:
+        current = []
+    if not current or any(backup.check_window(b, None) == "future" for b in current):
+        return Finding(key="backup", level="critical", value=None, limit=limit)
+    newest = current[0]
+    stale = age(newest.at)
+    inconsistent = any(a.at < b.at for a, b in zip(current, current[1:], strict=False))
+    return Finding(
+        key="backup",
+        level="critical"
+        if inconsistent or newest.verify != "ok"
+        else "warning"
+        if stale > limit or any(b.verify != "ok" for b in current)
+        else "ok",
+        value=stale,
+        limit=limit,
+    )
+
+
 def audit(r: Report):
     if not r.samples:
         raise ValueError("A health sample is required")
     sample = r.samples[-1]
-    latest = next((b for b in reversed(r.backups) if b.verify != "expired"), None)
-    stale = age(latest.at) if latest else None
     last = r.drills[-1] if r.drills else None
     files_ok = all(allowed_file(PRIVATE / name) for name in ("reader", "db", "archive", "pgpass"))
     tls = sample.tls_days
@@ -141,16 +163,7 @@ def audit(r: Report):
             limit=15,
         ),
         Finding(key="permissions", level="ok" if files_ok else "critical", value=files_ok),
-        Finding(
-            key="backup",
-            level="critical"
-            if not latest or latest.verify != "ok"
-            else "warning"
-            if stale is not None and stale > 86400
-            else "ok",
-            value=stale,
-            limit=86400,
-        ),
+        backup_finding(r),
         Finding(
             key="restore",
             level="warning"
